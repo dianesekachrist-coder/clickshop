@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click Shop | Premium Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=order_approve" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Couleur barre navigateur Android / Chrome / Edge -->
+<meta name="theme-color" content="#2A52BE">
+
+<!-- Safari iPhone (barre en haut) -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<!-- Safari iOS couleur -->
+<meta name="apple-mobile-web-app-status-bar-style" content="#2A52BE">
+
+<!-- Windows (ancien Microsoft Edge / Windows tiles) -->
+<meta name="msapplication-navbutton-color" content="#2A52BE">
+    <style>
+        :root {
+            --primary: #2A52BE;
+            --primary-dark: #2A52BE;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --text: #333;
+            --gray: #9ca3af;
+            --shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background: var(--bg); 
+            color: var(--text);
+            padding-bottom: 80px; /* Espace pour le menu mobile */
+        }
+
+        /* --- SPLASH SCREEN --- */
+        #splash {
+            position: fixed; inset: 0; background: var(--white);
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; z-index: 10000;
+        }
+        .loader {
+            width: 45px; height: 45px; border-radius: 50%;
+            border: 4px solid #eee; border-top: 4px solid var(--primary);
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- HEADER (PC UNIQUEMENT) --- */
+        .desktop-header {
+            display: none; background: var(--white); padding: 15px 10%;
+            box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100;
+            justify-content: space-between; align-items: center;
+        }
+        .logo-text { font-size: 24px; font-weight: bold; color: var(--primary); }
+
+        /* --- LAYOUT --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        section { display: none; animation: fadeIn 0.4s ease; }
+        section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- CATEGORIES --- */
+        .cat-buttons {
+            display: flex; gap: 10px; overflow-x: auto; padding: 10px 0;
+            scrollbar-width: none;
+        }
+        .cat-buttons::-webkit-scrollbar { display: none; }
+        .cat-buttons button {
+            white-space: nowrap; background: var(--white); border: 1.5px solid var(--primary);
+            color: var(--primary); padding: 10px 20px; border-radius: 25px;
+            cursor: pointer; font-weight: 600;
+        }
+        .cat-buttons button.active { background: var(--primary); color: var(--white); }
+
+        /* --- GRILLE DE PRODUITS --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Mobile: 2 colonnes */
+            gap: 20px; margin-top: 20px;
+        }
+
+        .card {
+            background: var(--white); border-radius: 20px; padding: 12px;
+            text-align: center; box-shadow: var(--shadow); position: relative;
+        }
+        .card:hover { transform: translateY(-7px); }
+        .card img { width: 100%; border-radius: 15px; aspect-ratio: 1/1; object-fit: cover; }
+        .card h4 { margin: 10px 0 5px; font-size: 16px; }
+        .card .price { color: var(--primary); font-weight: bold; font-size: 15px; margin-bottom: 10px; }
+
+        /* --- QUANTITÉ --- */
+        .qty-controls {
+            display: flex; justify-content: center; align-items: center;
+            background: #f8f9fa; border-radius: 30px; padding: 5px; gap: 15px;
+        }
+        .qty-controls button {
+            width: 30px; height: 30px; border-radius: 50%; border: none;
+            background: var(--primary); color: white; cursor: pointer;
+        }
+        .qty-controls span { font-weight: bold; width: 20px; }
+
+        /* --- PANIER --- */
+        .cart-item {
+            background: var(--white); padding: 15px; border-radius: 15px;
+            display: flex; align-items: center; gap: 15px; margin-bottom: 10px;
+            box-shadow: var(--shadow);
+        }
+        .cart-item img { width: 60px; height: 60px; border-radius: 10px; }
+        .summary-box {
+            background: var(--primary); color: white; padding: 20px;
+            border-radius: 20px; margin-top: 20px;
+        }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+
+        /* --- NAVIGATION MOBILE --- */
+        .mobile-nav {
+            position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 400px; background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px); border-radius: 30px; padding: 10px 20px;
+            display: flex; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+        .mobile-nav a {
+            text-decoration: none; color: var(--gray); font-size: 11px;
+            display: flex; flex-direction: column; align-items: center; cursor: pointer;
+        }
+        .mobile-nav a.active { color: var(--primary); }
+        .cart-badge {
+            position: absolute; top: -5px; right: -10px;
+            background: red; color: white; font-size: 10px;
+            padding: 2px 6px; border-radius: 10px;
+        }
+
+        /* --- FORMULAIRE --- */
+        input, textarea, select {
+            width: 100%; padding: 14px; margin-bottom: 15px;
+            border: 1px solid #ddd; border-radius: 12px; font-size: 16px;
+        }
+        input:focus { border-color: var(--primary); outline: none; }
+        .btn-order {
+            background: #25D366; color: white; font-weight: bold; font-size: 18px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            border-radius: 10px;
+            border: solid #25D366;
+            padding: 10px;
+        }
+        input:hover {
+          transform: scale(1.1);
+        }
+
+        /* --- RESPONSIVE : ORDINATEUR --- */
+        @media (min-width: 768px) {
+            body { padding-top: 0; padding-bottom: 20px; }
+            .desktop-header { display: flex; }
+            .mobile-nav { display: none; }
+            .grid { grid-template-columns: repeat(4, 1fr); }
+            .cat-buttons { justify-content: center; }
+            .container { padding-top: 40px; }
+        }
+
+        @media (min-width: 1024px) {
+            .grid { grid-template-columns: repeat(5, 1fr); }
+        }
+        
+    </style>
+</head>
+<body>
+
+<div id="splash">
+    <img src="https://i.postimg.cc/wBzkwmFq/Purple-Orange-Simple-Online-Shop-Logo-20251214-192447-0000.png" width="150">
+    <div class="loader"></div>
+    <p style="color: var(--gray); font-weight: 500; margin-top: 15px;">Préparation de votre boutique...</p>
+</div>
+
+<header class="desktop-header">
+    <div class="logo-text">CLICK SHOP</div>
+    <div style="display: flex; gap: 30px;">
+        <a onclick="showPage('home')" style="cursor:pointer; font-weight: 600;">Accueil</a>
+        <a onclick="showPage('shop')" style="cursor:pointer; font-weight: 600;">Boutique</a>
+        <a onclick="showPage('cart')" style="cursor:pointer; font-weight: 600;">Panier</a>
+        <a onclick="showPage('order')" style="cursor:pointer; font-weight: 600;">Commande</a>
+    </div>
+</header>
+
+<div class="container">
+    
+    <section id="home" class="active">
+        <div style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80') center/cover; height: 350px; border-radius: 30px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; padding: 20px;">
+            <h1 style="font-size: 35px; margin: 0;">Nouvelle Collection 2025</h1>
+            <p style="font-size: 18px; opacity: 0.9;">Style, Qualité et Livraison Rapide</p>
+            <button onclick="showPage('shop')" style="width: auto; padding: 12px 30px; border-radius: 30px; margin-top: 15px; font-weight: bold; cursor: pointer; background: var(--primary);">Voir la boutique</button>
+        </div>
+    </section>
+
+    <section id="shop">
+        <h2 style="text-align: center;">Découvrez nos articles</h2>
+        <div class="cat-buttons">
+            <button onclick="showCategory('vetement', this)" class="active">👕 Vêtements</button>
+            <button onclick="showCategory('accessoire', this)">⌚ Accessoires</button>
+            <button onclick="showCategory('chaussure', this)">👟 Chaussures</button>
+        </div>
+        <div class="grid" id="productGrid"></div>
+    </section>
+
+    <section id="cart">
+        <h2>Mon Panier</h2>
+        <div id="cartItems"></div>
+        
+        <div id="emptyCart" style="text-align: center; padding: 40px; display: none;">
+            <span class="material-icons" style="font-size: 80px; color: #ddd;">shopping_cart</span>
+            <p style="color: var(--gray);">Votre panier est vide</p>
+            <button onclick="showPage('shop')" style="width: auto; background: none; color: var(--primary); border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding:10px;">Aller faire du shopping</button>
+        </div>
+
+        <div class="summary-box" id="summaryBox">
+            <div class="summary-row"><span>Sous-total</span><span id="cartTotal">0</span> CFA</div>
+            <div class="summary-row"><span >Livraison</span><span>2.000 CFA</span></div>
+            <hr style="border: 0.5px solid rgba(255,255,255,0.3);">
+            <div class="summary-row" style="font-size: 20px; font-weight: bold;"><span>Total</span><span id="finalTotal">0</span> CFA</div>
+            <button onclick="showPage('order')" style="background: white; color: var(--primary); margin-top: 15px; font-weight: bold;
+            border: 2px solid #2A52BE;
+            border-radius: 10px;
+            padding: 10px;">Confirmer la commande</button>
+        </div>
+    </section>
+
+    <section id="order">
+        <h2>Finaliser ma commande</h2>
+        <div style="background: white; padding: 20px; border-radius: 20px; box-shadow: var(--shadow);">
+            <input id="name" placeholder="Nom complet">
+            <input id="phone" placeholder="Numéro de téléphone" type="tel">
+            <textarea id="address" placeholder="Adresse précise (Quartier, Rue...)"></textarea>
+
+            <select id="commune">
+                <option value="">Sélectionnez votre commune</option>
+                <option>Cocody</option><option>Yopougon</option><option>Marcory</option>
+                <option>Plateau</option><option>Angré</option><option>Koumassi</option>
+            </select>
+
+            <select id="payment">
+                <option value="">Moyen de paiement</option>
+                <option>💵Paiement à la livraison</option>
+                <option>🟠Orange money</option>
+                <option>🟡MTN money</option>
+                <option>🟢Moov money</option>
+                <option>🔵Wave</option>
+            </select>
+
+            <button onclick="sendOrder()" class="btn-order">
+                🚀 Commander via WhatsApp
+            </button>
+        </div>
+    </section>
+</div>
+
+<nav class="mobile-nav">
+    <a onclick="showPage('home')" id="btn-home" class="active"><span class="material-icons">home</span>Accueil</a>
+    <a onclick="showPage('shop')" id="btn-shop"><span class="material-icons">grid_view</span>Boutique</a>
+    <a onclick="showPage('cart')" id="btn-cart" style="position:relative">
+        <span class="material-icons">shopping_bag</span>Panier
+        <span class="cart-badge" id="cartCount">0</span>
+    </a>
+    <a onclick="showPage('order')" id="btn-order"><span class="material-icons">check</span>commande</a>
+</nav>
+
+<script>
+    // --- DONNÉES ---
+    const categories = {
+        vetement: [
+            {name:"T-shirt Signature", price:5000, img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=500&q=80"},
+            {name:"Chemise Premium", price:9000, img:"https://images.unsplash.com/photo-1596755094514-f87034a26cc1?auto=format&fit=crop&w=500&q=80"},
+            {name:"Pantalon Jean", price:12000, img:"https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=500&q=80"},
+            {name:"Sweat à capuche", price:15000, img:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=500&q=80"}
+        ],
+        accessoire: [
+            {name:"Montre Quartz", price:25000, img:"https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=500&q=80"},
+            {name:"Lunettes de soleil", price:10000, img:"https://images.unsplash.com/photo-1511499767390-903390e6fbc4?auto=format&fit=crop&w=500&q=80"}, 
+            {name:"Montre Quartz", price:25000, img:"https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=500&q=80"}
+        ],
+        chaussure: [
+            {name:"Baskets Sport", price:35000, img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=80"},
+            {name:"Mocassins Cuir", price:30000, img:"https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=500&q=80"}
+           
+        ]
+    };
+    let cart = JSON.parse(localStorage.getItem("clickshop_cart")) || [];
+    let currentCat = "vetement";
+
+    // --- LOGIQUE ---
+    function showPage(id) {
+        document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        
+        // Update nav active state
+        document.querySelectorAll('.mobile-nav a').forEach(a => a.classList.remove('active'));
+        const btn = document.getElementById('btn-' + id);
+        if(btn) btn.classList.add('active');
+        
+        window.scrollTo(0,0);
+    }
+
+    function showCategory(cat, btn) {
+        currentCat = cat;
+        document.querySelectorAll('.cat-buttons button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadProducts();
+    }
+
+    function loadProducts() {
+        const grid = document.getElementById("productGrid");
+        grid.innerHTML = "";
+        categories[currentCat].forEach(p => {
+            const inCart = cart.find(x => x.name === p.name);
+            grid.innerHTML += `
+                <div class="card">
+                    <img src="${p.img}" alt="${p.name}">
+                    <h4>${p.name}</h4>
+                    <div class="price">${p.price.toLocaleString()} CFA</div>
+                    <div class="qty-controls">
+                        <button onclick="changeQty('${p.name}', -1)">-</button>
+                        <span>${inCart ? inCart.qty : 0}</span>
+                        <button onclick="changeQty('${p.name}', 1)">+</button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function changeQty(name, delta) {
+        let item = cart.find(p => p.name === name);
+        if (!item && delta > 0) {
+            // Trouver le produit dans toutes les categories
+            let p;
+            for(let cat in categories) {
+                let found = categories[cat].find(x => x.name === name);
+                if(found) { p = found; break; }
+            }
+            cart.push({...p, qty: 1});
+        } else if (item) {
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(p => p.name !== name);
+        }
+        update();
+    }
+
+    function update() {
+        localStorage.setItem("clickshop_cart", JSON.stringify(cart));
+        
+        // Update Cart Page
+        const cartContainer = document.getElementById("cartItems");
+        const empty = document.getElementById("emptyCart");
+        const summary = document.getElementById("summaryBox");
+        
+        cartContainer.innerHTML = "";
+        let total = 0;
+        let count = 0;
+
+        if(cart.length === 0) {
+            empty.style.display = "block";
+            summary.style.display = "none";
+        } else {
+            empty.style.display = "none";
+            summary.style.display = "block";
+            cart.forEach(p => {
+                total += p.price * p.qty;
+                count += p.qty;
+                cartContainer.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${p.img}">
+                        <div style="flex:1">
+                            <div style="font-weight:bold">${p.name}</div>
+                            <div style="color:var(--primary)">${p.price.toLocaleString()} F</div>
+                        </div>
+                        <div class="qty-controls" style="background:#f0f0f0">
+                            <button onclick="changeQty('${p.name}',-1)">-</button>
+                            <span>${p.qty}</span>
+                            <button onclick="changeQty('${p.name}',1)">+</button>
+                        </div>
+                    </div>`;
+            });
+        }
+      
+     document.getElementById("cartTotal").textContent = total.toLocaleString();
+        document.getElementById("finalTotal").textContent = (total + 2000).toLocaleString();
+        document.getElementById("cartCount").textContent = count;
+        
+        loadProducts();
+    }
+
+    function sendOrder() {
+        const name = document.getElementById("name").value;
+        const phone = document.getElementById("phone").value;
+        const address = document.getElementById("address").value;
+        const commune = document.getElementById("commune").value;
+        const payment = document.getElementById("payment").value;
+
+        if(!name || !phone || !commune || cart.length === 0) {
+            alert("Veuillez remplir les informations et ajouter des articles.");
+            return;
+        }
+
+        let msg = `🚀 *NOUVELLE COMMANDE - CLICK SHOP*\n\n`;
+        msg += `👤 *Client:* ${name}\n`;
+        msg += `📞 *Tel:* ${phone}\n`;
+        msg += `📍 *Adresse:* ${address}, ${commune}\n`;
+        msg += `💳 *Paiement:* ${payment}\n\n`;
+        msg += `📦 *ARTICLES:* \n`;
+
+        let total = 0;
+        cart.forEach(p => {
+            msg += `• ${p.qty}x ${p.name} (${(p.price * p.qty).toLocaleString()} CFA)\n`;
+            total += p.price * p.qty;
+        });
+
+        msg += `\n🚚 *Livraison:* 2.000 CFA`;
+        msg += `\n💰 *TOTAL FINAL:* ${(total + 2000).toLocaleString()} CFA`;
+
+        const whatsappNum = "2250576649508";
+        window.open(`https://wa.me/${whatsappNum}?text=${encodeURIComponent(msg)}`);
+    }
+
+    window.onload = () => {
+        setTimeout(() => {
+            document.getElementById("splash").style.opacity = "0";
+            setTimeout(() => document.getElementById("splash").style.display = "none", 500);
+        }, 1500);
+        update();
+    };
+</script>
+
+</body>
+</html>
